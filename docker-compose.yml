@@ -1,0 +1,24 @@
+name: data-curator
+
+services:
+  pocketbase:
+    image: ghcr.io/muchobien/pocketbase:latest
+    container_name: data-curator-db
+    restart: unless-stopped
+    ports:
+      - "8090:8090"
+    volumes:
+      - ./pb_data:/pb/pb_data
+      - ./pb_migrations:/pb/pb_migrations
+      - ./pb_public:/pb/pb_public
+      # Multi-target storage intake — read-write enabled for execution, moving, and reorganization:
+      - /mnt/aang:/targets/aang
+      - /mnt/zuko:/targets/zuko
+      - /mnt/toph:/targets/toph
+    environment:
+      - POCKETBASE_ENCRYPTION_KEY=
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8090/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
